@@ -47,13 +47,25 @@ class TreeList:
         # is_lazy is True for a lazy tree and False for an eager (not lazy) tree.
         self.is_lazy = is_lazy
         self.root = None
+        self.virtual_node = AVLNode(None)
         
 
     def length(self) -> int:
         """Return the number of items."""
-        if self.root is None:
-            return 0
-        return self.root.size
+        if not self.is_lazy:
+            if self.root is None:
+                return 0
+            return self.root.size
+
+        else:
+            count = 0
+            current = self.root
+            while current is not None and current.is_real_node():
+                count += 1
+                if current.right.is_real_node():
+                    count += current.right.size
+                current = current.left
+            return count
 
     def retrieve(self, i: int) -> tuple[AVLNode | None, int]:
         """Return (node, search_time), searching from the root.

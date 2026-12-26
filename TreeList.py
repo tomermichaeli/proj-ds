@@ -51,7 +51,9 @@ class TreeList:
 
     def length(self) -> int:
         """Return the number of items."""
-        pass
+        if self.root is None:
+            return 0
+        return self.root.size
 
     def retrieve(self, i: int) -> tuple[AVLNode | None, int]:
         """Return (node, search_time), searching from the root.
@@ -59,14 +61,66 @@ class TreeList:
         For an invalid index, return None as the node and count the path
         through the virtual gap. An empty tree has search_time 1.
         """
-        pass
+        if self.root is None:
+            return None, 1
+
+        node = self.root
+        search_time = 1
+        while True:
+            left_size = node.left.size if node.left.is_real_node() else 0
+            if i < left_size:
+                if not node.left.is_real_node():
+                    return None, search_time + 1
+                node = node.left
+            elif i == left_size:
+                return node, search_time
+            else:
+                i -= left_size + 1
+                if not node.right.is_real_node():
+                    return None, search_time + 1
+                node = node.right
+            search_time += 1
 
     def finger_retrieve(self, i: int) -> tuple[AVLNode | None, int]:
         """Return (node, search_time) for index i, starting at the first node.
 
         Use the same conventions as retrieve for missing indices and empty trees.
         """
-        pass
+        if self.root is None:
+            return None, 1
+
+        # Start at the first node, and climb only until its subtree contains
+        # the requested retrieval index.
+        node = self.first()
+      
+        low = 0
+        high = node.size - 1
+        search_time = 1
+        while not low <= i <= high:
+            parent = node.parent
+            if node is parent.left:
+                high = low + node.size + (parent.right.size if parent.right.is_real_node() else 0)
+            else:
+                low -= (parent.left.size if parent.left.is_real_node() else 0) + 1
+            node = parent
+            search_time += 1
+
+        # The remainder is the usual rank search inside that subtree.
+        i -= low
+        while True:
+            left_size = node.left.size if node.left.is_real_node() else 0
+            if i < left_size:
+                if not node.left.is_real_node():
+                    return None, search_time + 1
+                node = node.left
+            elif i == left_size:
+                return node, search_time
+            else:
+                i -= left_size + 1
+                if not node.right.is_real_node():
+                    return None, search_time + 1
+                node = node.right
+            search_time += 1
 
     def insert(self, i: int, s: str) -> tuple[AVLNode, int, int, int, int]:
         """Insert value s at index i, starting the search at the root.
